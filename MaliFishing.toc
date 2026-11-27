@@ -1,11 +1,20 @@
 ## Interface: 16001
 ## Title: MaliFishing
-## Notes: One-key fishing and catch history for WoW Forever.
+## Notes: One-key fishing, catch stats and value tracking, a recipe catalog for fishable ingredients, and a fishing and cooking guide.
 ## Category: Professions
-## IconTexture: Interface\Icons\INV_Misc_Fish_02
-## Version: 0.1
-## Author: Mali Gnosis
-## OptionalDeps: Auctionator
+## IconTexture: Interface\AddOns\MaliFishing\media\icon
+## Version: 0.9-test1
+## OptionalDeps: Auctionator, TomTom
 ## SavedVariablesPerCharacter: MaliFishingDB
+## SavedVariables: MaliFishingAccountDB
+
+Style.lua
+Widgets.lua
+Flavor.lua
+AppUI.lua
 FishingRequirements.lua
+RecipeData.lua
+AllCooking.lua
 MaliFishing.lua
+RecipeCatalog.lua
+Guide.lua
