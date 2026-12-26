@@ -2,7 +2,9 @@ name: Send to CurseForge
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['MaliFishing.toc']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,25 +23,37 @@ jobs:
 
       - name: Check version, changelog and key
         env:
+          BEFORE: ${{ github.event.before }}
           HAS_KEY: ${{ secrets.CF_API_KEY != '' }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          toc=$(sed -n 's/^## Version: *//p' "$ADDON.toc" | tr -d '\r')
+          read_version() { sed -n 's/^## Version: *//p' | tr -d '\r'; }
+          skip() { echo "::notice::$1 Nothing sent."; exit 0; }
+          fail() { echo "::error::$1"; exit 1; }
+
+          version=$(read_version < "$ADDON.toc")
+          if [ -n "$BEFORE" ]; then
+            old=$(git show "$BEFORE:$ADDON.toc" 2>/dev/null | read_version || true)
+            [ "$version" != "$old" ] || skip "Still version $version."
+          fi
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]] || skip "$version is a test build."
+
           notes=docs/CURSEFORGE-CHANGELOG.md
           [ -f "$notes" ] || notes=CHANGELOG.md
           awk -v v="$version" '/^## / { on = 0; for (i = 2; i <= NF; i++) if ($i == v) on = 1 } on' "$notes" > .curse-notes.md
-
-          fail() { echo "::error::$1"; exit 1; }
-          [ "$toc" = "$version" ] || fail "The tag says $version but $ADDON.toc says $toc."
           [ -s .curse-notes.md ] || fail "$notes has nothing for $version."
           [ "$HAS_KEY" = true ] || fail "The CF_API_KEY secret is missing."
 
           echo "VERSION=$version" >> "$GITHUB_ENV"
           cat .curse-notes.md
 
-      - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
-        with:
-          args: -u -g forever -p ${{ env.CURSE_ID }} -n ${{ env.ADDON }}-${{ env.VERSION }}:${{ env.ADDON }}-${{ env.VERSION }}.zip
-          pandoc: 'false'
+      - name: Package and upload
+        if: env.VERSION != ''
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          PACKAGER: 01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        run: |
+          git clone -q https://github.com/BigWigsMods/packager "$RUNNER_TEMP/packager"
+          git -C "$RUNNER_TEMP/packager" checkout -q "$PACKAGER"
+          git tag -f "v$VERSION"
+          export GITHUB_REF="refs/tags/v$VERSION" GITHUB_REF_NAME="v$VERSION"
+          "$RUNNER_TEMP/packager/release.sh" -u -g forever -p "$CURSE_ID" -n "$ADDON-$VERSION:$ADDON-$VERSION.zip"
