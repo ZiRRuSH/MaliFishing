@@ -423,8 +423,6 @@ local function Create()
     f:SetClampedToScreen(true)
     f:EnableMouse(true)
     f:SetMovable(true)
-    f:SetResizable(true)
-    if f.SetResizeBounds then f:SetResizeBounds(880, 500, 1500, 1100) end
     ns.ui.Skin(f)
     ns.style.Divider(f, -40)
     tinsert(UISpecialFrames, "MaliFishingRecipeCatalog")
@@ -516,20 +514,12 @@ local function Create()
     f.status = ns.ui.Label(f, "", 0, 0)
     f.status:ClearAllPoints()
     f.status:SetPoint("BOTTOMLEFT", 17, 16)
-    local grip = CreateFrame("Button", nil, f)
-    grip:SetSize(20, 20)
-    grip:SetPoint("BOTTOMRIGHT", -1, 1)
-    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-    grip:SetScript("OnMouseDown", function(_, button) if button == "LeftButton" then ns.ui.CloseMenus(); f:StartSizing("BOTTOMRIGHT") end end)
-    grip:SetScript("OnMouseUp", function() f:StopMovingOrSizing(); Save() end)
     local function Layout()
         f.leftPanel:SetWidth(math.floor((f:GetWidth() - 44) * 0.46))
         f.listChild:SetWidth(math.max(150, f.listScroll:GetWidth()))
         f.detailChild:SetWidth(math.max(150, f.detailScroll:GetWidth() - 12))
         catalog.Refresh(false)
     end
-    f:SetScript("OnSizeChanged", function() ns.ui.CloseMenus(); Layout() end)
     f:SetScript("OnShow", Layout)
     f:SetScript("OnHide", function()
         ns.ui.CloseMenus()
@@ -539,6 +529,11 @@ local function Create()
         Save()
         GameTooltip:Hide()
     end)
+    ns.ui.Resizable(f, { 880, 500, 1500, 1100 }, {
+        size = { tonumber(state.width) or 1040, tonumber(state.height) or 660 },
+        onSize = function() ns.ui.CloseMenus(); Layout() end,
+        onSave = Save,
+    })
     Layout()
 end
 

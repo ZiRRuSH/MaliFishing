@@ -1,4 +1,4 @@
--- MaliStyleKit 3: the Flavor window (theme, colors, text size). Load after Style.lua and Widgets.lua.
+-- Mali Style Kit 3.2: the Flavor window (theme, colors, text size). Load after Style.lua and Widgets.lua.
 local addonName, ns = ...
 
 local style = ns.style
@@ -250,6 +250,8 @@ local function Create()
     end
 
     window:HookScript("OnShow", flavor.Refresh)
+    window:HookScript("OnShow", function(self) ns.ui.Front(self) end)
+    window:HookScript("OnMouseDown", function(self) ns.ui.Front(self) end)
     style.Prime(window)
     ns.ui.StyleButtons(window)
 end

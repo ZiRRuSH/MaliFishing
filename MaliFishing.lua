@@ -136,8 +136,19 @@ local function spell()
         or (GetSpellInfo and GetSpellInfo(7620)) or 'Fishing'
 end
 
+function ns.IsSecret(value)
+    return issecretvalue ~= nil and issecretvalue(value)
+end
+
+function ns.InCombat()
+    local combat = UnitAffectingCombat('player')
+    if ns.IsSecret(combat) then return true end
+    return combat and true or false
+end
+
 local function fishing()
     local name, _, _, _, _, _, _, id = UnitChannelInfo('player')
+    if ns.IsSecret(name) or ns.IsSecret(id) then return false end
     return name == spell() or id == 7620
 end
 
@@ -230,8 +241,16 @@ end
 local equipItem = (C_Item and C_Item.EquipItemByName) or EquipItemByName
 local restoreGeneration = 0
 local weapons, restoring
+ns.swap = {}
 local function equipped(slot)
     return GetInventoryItemLink('player', slot)
+end
+
+function ns.swap.keep(snapshot)
+    weapons = snapshot
+    if db then
+        db.weapons = snapshot and { main = snapshot.main, off = snapshot.off } or nil
+    end
 end
 
 local function rod(link)
@@ -280,17 +299,24 @@ local function bestRod()
     return best
 end
 
+function ns.swap.pending()
+    if not weapons then return false end
+    if rod(equipped(16)) then return true end
+    return weapons.mainBack and weapons.off ~= nil and equipped(16) == weapons.main and not equipped(17)
+end
+
 local function restoreWeapons(combatOnly)
     local generation = restoreGeneration
     if not weapons or restoring or not equipItem then return end
-    if not rod(equipped(16)) and not weapons.restoring then return end
+    if not ns.swap.pending() and not weapons.restoring then return end
     weapons.restoring, restoring = true, true
     local snapshot = weapons
     if snapshot.main and equipped(16) ~= snapshot.main then
+        snapshot.mainBack = true
         pcall(equipItem, snapshot.main, 16)
     end
     C_Timer.After(0.25, function()
-        if weapons ~= snapshot or generation ~= restoreGeneration or (combatOnly and not UnitAffectingCombat('player')) then
+        if weapons ~= snapshot or generation ~= restoreGeneration or (combatOnly and not ns.InCombat()) then
             restoring = false
             snapshot.restoring = nil
             return
@@ -301,7 +327,7 @@ local function restoreWeapons(combatOnly)
         C_Timer.After(0.25, function()
             restoring = false
             if weapons == snapshot and equipped(16) == snapshot.main and equipped(17) == snapshot.off then
-                weapons = nil
+                ns.swap.keep(nil)
             elseif weapons == snapshot and generation == restoreGeneration and not combatOnly and not InCombatLockdown() and not snapshot.retried then
                 snapshot.retried = true
                 restoreWeapons()
@@ -309,6 +335,7 @@ local function restoreWeapons(combatOnly)
                 if weapons == snapshot then snapshot.restoring = nil end
                 if weapons == snapshot and generation == restoreGeneration and not combatOnly and not InCombatLockdown() then
                     ns.Print('Could not fully restore your weapons. Check your weapon slots.')
+                    if not rod(equipped(16)) then ns.swap.keep(nil) end
                 end
             end
         end)
@@ -327,12 +354,37 @@ local function scheduleRestore()
     end
 end
 
+function ns.swap.afterCombat()
+    C_Timer.After(0.5, function()
+        if InCombatLockdown() or ns.InCombat() or fishing() or not ns.swap.pending() then return end
+        restoreWeapons()
+    end)
+end
+
+function ns.swap.resume(attempt)
+    local saved = db and db.weapons
+    if not saved or weapons then return end
+    local waiting = (saved.main and not equipped(16)) or InCombatLockdown() or fishing()
+    if waiting and attempt < 6 then
+        C_Timer.After(3, function() ns.swap.resume(attempt + 1) end)
+        return
+    end
+    weapons = { main = saved.main, off = saved.off, mainBack = equipped(16) == saved.main or nil }
+    if not ns.swap.pending() then
+        ns.swap.keep(nil)
+        return
+    end
+    if InCombatLockdown() or fishing() then return end
+    ns.Print('Your fishing rod was still equipped. Putting your weapons back.')
+    restoreWeapons()
+end
+
 local function prepareRod()
     if not db.autoRod or rod(equipped(16)) or not equipItem then return false end
     local stale = weapons
     if stale then
         if restoring or (stale.busyUntil and GetTime() < stale.busyUntil) then return true end
-        weapons = nil
+        ns.swap.keep(nil)
     end
     local main, off = equipped(16), equipped(17)
     if not main then return false end
@@ -340,11 +392,11 @@ local function prepareRod()
     if not best then return false end
     if not off and stale and stale.main == main then off = stale.off end
     local snapshot = { main = main, off = off, busyUntil = GetTime() + 1.5 }
-    weapons = snapshot
+    ns.swap.keep(snapshot)
     pcall(equipItem, best, 16)
     C_Timer.After(1, function()
         if weapons == snapshot and not snapshot.restoring and not rod(equipped(16)) then
-            weapons = nil
+            ns.swap.keep(nil)
             ns.Print('Could not equip a fishing rod.')
         end
     end)
@@ -1712,6 +1764,7 @@ events:SetScript('OnEvent', function(_, event, arg, success)
         clickMode()
         sync()
         visibility()
+        if db.weapons then C_Timer.After(3, function() ns.swap.resume(1) end) end
         local ticks = 0
         C_Timer.NewTicker(1, function()
             if active then updateRates() end
@@ -1743,6 +1796,7 @@ events:SetScript('OnEvent', function(_, event, arg, success)
         soft(line)
         clickMode()
         sync()
+        if weapons then ns.swap.afterCombat() end
     elseif event == 'CVAR_UPDATE' then
         for key, entry in pairs(audio.saved) do
             if tostring(arg):lower() == key:lower() and not audio.writing[key]
@@ -1752,7 +1806,7 @@ events:SetScript('OnEvent', function(_, event, arg, success)
             if not InCombatLockdown() then clickMode() end
         end
     elseif event == 'PLAYER_EQUIPMENT_CHANGED' and arg == 16 and not rod(equipped(16)) then
-        if weapons and not restoring and not weapons.restoring then weapons = nil end
+        if weapons and not restoring and not weapons.restoring and not weapons.mainBack then ns.swap.keep(nil) end
         pause(GetTime())
         visibility()
         updateRates()

@@ -1,5 +1,13 @@
 # MaliFishing Changelog
 
+## 0.9.1
+- Fixed: your weapons not coming back when combat started during fishing or during a swap. If the swap at the start of combat missed, nothing tried again. Now, when combat ends and the rod is still on (and you aren't fishing), your weapons go back, with retries. A swap that stopped halfway, with your main hand back but the off hand missing, is finished the same way.
+- New: while the rod is equipped, MaliFishing keeps a note of your weapons in its saved data. If the game reloads or closes with the rod still on, they go back when you log in.
+- Gritta Chumwater (Riverglades, 78.45, 55.07) now lists Rainbow Fin Albacore as well as Bristle Whisker Catfish. Her position is confirmed, so she is no longer marked Needs Verification.
+- The Recipe Finder can no longer be resized past the edge of the screen, and it fits again after a UI scale or resolution change. It uses the shared resize grip.
+- The interface code now comes from Mali Style Kit 3.2: red buttons stay red on hover, dropdown lists match their button's width and stay above their window, the Flavor window comes to the front when clicked, small icons are smoother, and the Fel color preset is now called Eldritch.
+- Internal: combat and channel checks look for hidden ("secret") values before using them.
+
 ## 0.9
 - Fixed: on a brand-new install (no saved MaliFishing data) the login threw an error, because the HUD width setting wasn't created until after the theme code needed it. Existing installs were not affected.
 - Includes everything from 0.8.3 (the Options font fix, `/malifish fonts`, and the HUD showing while fishing with "Only show while fishing").

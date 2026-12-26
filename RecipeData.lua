@@ -117,6 +117,7 @@ ns.recipeData = {
                 27,
                 28,
                 31,
+                104,
             },
             ["ingredients"] = {
                 { ["name"] = "Raw Rainbow Fin Albacore", ["count"] = 1 },
@@ -1939,11 +1940,10 @@ ns.recipeData = {
             ["faction"] = "N",
             ["zone"] = "Riverglades",
             ["name"] = "Gritta Chumwater",
-            ["x"] = 78.4,
-            ["y"] = 55.0,
+            ["x"] = 78.45,
+            ["y"] = 55.07,
             ["map"] = 2548,
             ["role"] = "Vendor",
-            ["verify"] = true,
         },
     },
     ["guide"] = {

@@ -1,5 +1,7 @@
 # 🎣 MaliFishing
 
+![Version](https://img.shields.io/badge/version-0.9.1-8b6fd1) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-8b6fd1) ![License: MIT](https://img.shields.io/badge/license-MIT-8b6fd1)
+
 A lean, mean fishing machine for WoW Forever. Cast and reel with one key, see what’s biting, find out what your time on the water is worth, and know what to cook with what you pull up. I built MaliFishing to stay lightweight: the features you’ll actually use, none of the fluff.
 
 ## ⚡ Setup is easy
@@ -9,7 +11,7 @@ Have a fishing rod in your inventory, set the keybind for your fishing button, a
 ## 💰 Fishing & loot
 
 *   **One-key fishing.** Use the same keybind (mouse buttons included) to cast and reel in, or enable double right-click to fish OG muscle memory.
-*   **Automatic rod and lure handling.** Auto equip your best usable fishing rod when you press your fishing bind and apply your selected lure if enabled (must have lures in your inventory). Auto restore your previous weapons after 15 seconds of fishing inactivity or when you enter combat. Makes fishing fluid and effortless when you roll up on a spot or pool!
+*   **Automatic rod and lure handling.** Auto equip your best usable fishing rod when you press your fishing bind and apply your selected lure if enabled (must have lures in your inventory). Auto restore your previous weapons after 15 seconds of fishing inactivity or when you enter combat, and again once combat ends if they didn't make it back. If the game reloads or closes with the rod still equipped, they come back when you log in. Makes fishing fluid and effortless when you roll up on a spot or pool!
 *   **Fresh-catch container opening.** Your next fishing input can open one eligible clam, crate, trunk, or bloated fish. MaliFishing uses the game’s `hasLoot` flag instead of a hardcoded item list and leaves locked containers and older bag stock alone.
 *   **Hear the bobber over the background.** An optional splash boost raises sound effects and lowers ambience while your line is out, then restores what it changed without touching music or master volume.
 *   **Vendor and optional Auctionator data** reference to see what your time on the water is worth.

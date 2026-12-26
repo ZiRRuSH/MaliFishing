@@ -1,4 +1,4 @@
--- MaliStyleKit 3: the themeable flat UI shared by the Mali addons. Load first.
+-- Mali Style Kit 3.2: the themeable flat UI shared by the Mali addons. Load first.
 local addonName, ns = ...
 
 local style = {}
@@ -57,7 +57,7 @@ style.presets = {
     { name = "Soulstone", colors = SOULSTONE },
     { name = "Mali", colors = MALI },
     Preset("Jazz 92", "#0c0018 #630066 #0095f2 #e700ff #73003d #00ffbb"),
-    Preset("Fel", "#080f0a #284a22 #8fe63a #d4f070 #1e3a12 #a6f08a"),
+    Preset("Eldritch", "#080f0a #284a22 #8fe63a #d4f070 #1e3a12 #a6f08a"),
     Preset("Terminal", "#040906 #1b3a22 #4cd97b #a6ffbf #10301a #7fe0a0"),
     Preset("Amber CRT", "#0b0803 #3d2a0e #ffb000 #ffd98a #3a2606 #ffc85c"),
     Preset("Rave 99", "#0a0614 #3b1a5a #ff3fa4 #3ff0ff #4a0f3a #c6ff3f"),
@@ -234,6 +234,22 @@ function style.Icon(name)
     return style.MEDIA .. "icons\\" .. name
 end
 
+-- Our icons are drawn at 64 px and shown far smaller. Trilinear filtering shrinks
+-- them from pre-made smaller copies, which keeps thin lines crisp.
+local trilinear = true
+
+function style.Art(texture, path)
+    if trilinear then
+        if pcall(texture.SetTexture, texture, path, "CLAMP", "CLAMP", "TRILINEAR") then return end
+        trilinear = false
+    end
+    texture:SetTexture(path)
+end
+
+function style.SetIcon(texture, name)
+    style.Art(texture, style.Icon(name))
+end
+
 -- Pixel snapping
 
 function style.Pixel(frame)
@@ -365,6 +381,7 @@ end
 
 local function FontState(fontString, info)
     local original = info.original
+    if not original or not original[1] then return end
     local size = info.exempt and info.size or math.floor(info.size * style.Scale() + 0.5)
     if style.UseInter() and not info.cjk then
         fontString:SetFont(style.MEDIA .. FILE_NAMES[info.weight], size, "")
@@ -427,13 +444,29 @@ function style.SetText(fontString, text)
     fontString:SetText(text)
 end
 
+-- Text in the addon's own fonts outside the theme (Poppins on cards, plates and
+-- buttons) keeps the font it asked for, so it can be pushed through too.
+local own = Registry()
+
+function style.OwnFont(fontString, file, size, flags)
+    own[fontString] = { file, size, flags or "" }
+end
+
+local function Repush(fontString, info)
+    fontString:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", info[2], info[3])
+    if not fontString:SetFont(info[1], info[2], info[3]) then fontString:SetFontObject(GameFontHighlight) end
+end
+
 function style.RefreshFonts(force)
     for fontString, info in pairs(fonts) do
-        if force and style.UseInter() then
-            local original = info.original
+        local original = info.original
+        if force and style.UseInter() and original and original[1] then
             fontString:SetFont(original[1], math.floor(info.size * style.Scale() + 0.5), original[3] or "")
         end
         FontState(fontString, info)
+    end
+    if force then
+        for fontString, info in pairs(own) do Repush(fontString, info) end
     end
 end
 
@@ -465,7 +498,10 @@ end
 
 function style.Diagnose(print)
     local bad, total = 0, 0
-    for fontString in pairs(fonts) do
+    local all = {}
+    for fontString in pairs(fonts) do all[fontString] = true end
+    for fontString in pairs(own) do all[fontString] = true end
+    for fontString in pairs(all) do
         local text = fontString:GetText()
         if text and text ~= "" then
             total = total + 1
@@ -575,10 +611,13 @@ local function ButtonState(button)
         edge, text = DISABLED_EDGE, { 0.4, 0.39, 0.42 }
     elseif button.maliDown then
         fill = { background[1] * 0.6, background[2] * 0.6, background[3] * 0.6, 1 }
-        edge = accent
+        edge = button.maliDanger and { 0.75, 0.3, 0.3, 1 } or accent
+    elseif button.maliHover and button.maliDanger then
+        fill = { 0.26, 0.08, 0.09, 1 }
+        edge, text = { 0.75, 0.3, 0.3, 1 }, { 1, 0.9, 0.88 }
     elseif button.maliHover then
         fill = { highlight[1] * 0.19, highlight[2] * 0.18, highlight[3] * 0.21, 1 }
-        edge = button.maliDanger and { 0.75, 0.3, 0.3, 1 } or highlight
+        edge = highlight
         text = { 1, 0.97, 0.9 }
     elseif active then
         fill = { accent[1] * 0.12, accent[2] * 0.1, accent[3] * 0.1, 0.98 }
@@ -670,7 +709,7 @@ function style.IconButton(parent, iconName, size, iconSize)
     button.icon:SetPoint("CENTER")
     button.icon:SetSize(iconSize, iconSize)
     function button:SetIcon(name)
-        self.icon:SetTexture(style.Icon(name))
+        style.SetIcon(self.icon, name)
     end
     button:SetIcon(iconName)
     button:HookScript("OnEnter", function(self) self.maliHover = true IconState(self) end)
@@ -730,7 +769,7 @@ function style.Check(check)
     box.icon = box:CreateTexture(nil, "ARTWORK")
     box.icon:SetPoint("CENTER")
     box.icon:SetSize(14, 14)
-    box.icon:SetTexture(style.Icon("check"))
+    style.SetIcon(box.icon, "check")
     check.maliBox = box
     check:HookScript("OnEnter", function(self) self.maliHover = true CheckState(self) end)
     check:HookScript("OnLeave", function(self) self.maliHover = false CheckState(self) end)
@@ -793,7 +832,7 @@ function style.EditBox(box, placeholder, withIcon)
         local icon = box:CreateTexture(nil, "ARTWORK")
         icon:SetSize(14, 14)
         icon:SetPoint("LEFT", 8, 0)
-        icon:SetTexture(style.Icon("search"))
+        style.SetIcon(icon, "search")
         icon:SetVertexColor(0.6, 0.58, 0.64)
         inset = 26
     end
@@ -1073,7 +1112,7 @@ function style.Dropdown(parent, width)
     dd.arrow = dd:CreateTexture(nil, "ARTWORK")
     dd.arrow:SetSize(12, 12)
     dd.arrow:SetPoint("RIGHT", -8, 0)
-    dd.arrow:SetTexture(style.Icon("chevron-down"))
+    style.SetIcon(dd.arrow, "chevron-down")
 
     local menu = CreateFrame("Frame", nil, UIParent)
     menu.maliScaleOwner = dd
