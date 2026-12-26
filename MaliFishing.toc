@@ -3,7 +3,7 @@
 ## Notes: One-key fishing, catch stats and value tracking, a recipe catalog for fishable ingredients, and a fishing and cooking guide.
 ## Category: Professions
 ## IconTexture: Interface\AddOns\MaliFishing\media\icon
-## Version: 0.9-test1
+## Version: 0.9
 ## OptionalDeps: Auctionator, TomTom
 ## SavedVariablesPerCharacter: MaliFishingDB
 ## SavedVariables: MaliFishingAccountDB

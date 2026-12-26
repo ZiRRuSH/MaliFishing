@@ -250,6 +250,7 @@ local function Create()
     end
 
     window:HookScript("OnShow", flavor.Refresh)
+    style.Prime(window)
     ns.ui.StyleButtons(window)
 end
 

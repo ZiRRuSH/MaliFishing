@@ -716,7 +716,6 @@ local nextPage = control(hud, '>', 22, function()
     page = math.min(pageCount, page + 1)
     redraw()
 end)
-ns.hud = hud
 ns.hudButtons = { expand, mode, scope, back, nextPage }
 local grip = CreateFrame('Button', nil, hud)
 grip:SetSize(15, 15)
@@ -1020,7 +1019,7 @@ end
 local previewGeneration = 0
 
 local function refreshHUDPreview()
-    if browse and db.onlyFishing and not active and not db.hidden
+    if browse and db.onlyFishing and not active
         and not db.alwaysHide and hud:IsShown() then
         browse = GetTime() + 10
     end
@@ -1033,7 +1032,7 @@ visibility = function()
     if browse and (not db.onlyFishing or active or GetTime() >= browse) then
         browse = false
     end
-    local shown = not db.alwaysHide and not db.hidden
+    local shown = not db.alwaysHide and (db.onlyFishing or not db.hidden)
         and (not db.onlyFishing or active ~= nil or browse ~= false)
     local changed = shown ~= hud:IsShown()
     hud:SetShown(shown)
@@ -1058,7 +1057,7 @@ local function showHUD()
         local generation = previewGeneration
         local function expirePreview()
             if generation ~= previewGeneration or not browse then return end
-            if db.alwaysHide or db.hidden or not db.onlyFishing or active then
+            if db.alwaysHide or not db.onlyFishing or active then
                 browse = false
                 visibility()
                 return
@@ -1119,10 +1118,8 @@ end)
 ns.optionsRecipeButton:SetHeight(25)
 ns.optionsRecipeButton:SetPoint('TOPLEFT', panel, 'TOPLEFT', 16, -48)
 panel:HookScript('OnHide', ns.ui.CloseMenus)
-panel:HookScript('OnShow', function(self)
-    self:Raise()
-    ns.style.RefreshFonts()
-end)
+panel:HookScript('OnShow', function(self) self:Raise() end)
+ns.style.Prime(panel)
 
 ns.style.CloseButton(panel)
 local keyText, hint = label(panel), label(panel)
@@ -1511,7 +1508,8 @@ end
 local function toggleHUD()
     if db.alwaysHide then return end
     if hud:IsShown() then
-        browse, db.hidden = false, true
+        browse = false
+        db.hidden = not db.onlyFishing
         visibility()
     else
         showHUD()
@@ -1561,6 +1559,8 @@ SlashCmdList.MALIFISH = function(input)
         options()
     elseif cmd == 'flavor' or cmd == 'look' or cmd == 'appearance' then
         ns.flavor.Toggle()
+    elseif cmd == 'fonts' then
+        ns.style.Diagnose(ns.Print)
     elseif cmd == '' then
         toggleHUD()
     else
@@ -1611,6 +1611,7 @@ local settingDefaults = {
     onlyFishing = true,
     alwaysHide = false,
     minimalHUD = false,
+    width = 320,
     scale = 100,
     iconSize = 24,
     targetIconSize = 22,
@@ -1676,7 +1677,7 @@ events:SetScript('OnEvent', function(_, event, arg, success)
         ns.style.Init(MaliFishingAccountDB)
         migrateTheme()
         ns.style.Apply()
-        if C_Timer and C_Timer.After then C_Timer.After(1, ns.style.RefreshFonts) end
+        ns.style.Settle()
         db.history = db.history or {}
         db.containers = db.containers or {}
         db.records = db.records or {}
@@ -1691,7 +1692,6 @@ events:SetScript('OnEvent', function(_, event, arg, success)
         end
         db.minimalBorderThickness = math.max(1, math.min(4,
             math.floor((tonumber(db.minimalBorderThickness) or 1) + 0.5)))
-        db.width = db.width or 320
         if not db.nativeKeyMigrated and not InCombatLockdown() then
             db.nativeKeyMigrated = true
             local legacy = db.key
@@ -2271,6 +2271,15 @@ do
             opening.slots[slot] = nil
         end
     end
+    MaliFishingAPI = {
+        version = 1,
+        ArmContainer = function(id, guid)
+            if not db or line or pending or type(id) ~= 'number' or type(guid) ~= 'string' then return false end
+            journal.armed = { id = id, guid = guid, deadline = GetTime() + 3 }
+            journal.status = 'Container armed by another addon; waiting for matching loot source.'
+            return true
+        end,
+    }
     function journal.closed()
         local opening = journal.opening
         journal.opening, journal.armed = nil, nil

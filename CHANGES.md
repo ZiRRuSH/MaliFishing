@@ -1,7 +1,16 @@
 # MaliFishing Changelog
 
-## 0.9 (in testing)
-- Under the hood: the interface code now comes from the shared Mali Style Kit 3, so MaliFishing and the other Mali addons share one set of widgets. Nothing should look or behave differently, and Mali remains the default Flavor.
+## 0.9
+- Fixed: on a brand-new install (no saved MaliFishing data) the login threw an error, because the HUD width setting wasn't created until after the theme code needed it. Existing installs were not affected.
+- Includes everything from 0.8.3 (the Options font fix, `/malifish fonts`, and the HUD showing while fishing with "Only show while fishing").
+- The interface code now comes from the shared Mali Style Kit 3.1, so MaliFishing and the other Mali addons share one set of widgets. Nothing should look or behave differently, and Mali remains the default Flavor. The kit fixes the first-open blank text problem inside the kit itself and adds a few button states.
+- Added a small hook other Mali addons can use to hand over a container they opened (used by MaliAutoOpen's "Sync with MaliFishing"). It does nothing on its own.
+- Internal: removed a leftover assignment and an unused color, and added a behavior test harness (catches, HUD visibility, container verification, opening caught containers, personal bests, account-wide data) that was checked by deliberately breaking the code.
+
+## 0.8.3
+- Options: the first time it opens in a session it now repaints everything, and fonts are switched through the game font and back, which is what toggling "use game font" did by hand. Meant to end the blank Reset HUD / Character data text.
+- New `/malifish fonts` lists any text that has words but isn't drawing, to help track the cause down if it ever returns.
+- HUD: with "Only show while fishing" on, the HUD now always shows while you fish, even if you had hidden it with the minimap icon earlier. Clicking the icon then just ends the quick preview.
 
 ## 0.8.2
 - Data Browser, Compare: choosing a catch in the dropdown no longer sets it as your HUD target. Right-click targeting stays in the HUD and Catches.
