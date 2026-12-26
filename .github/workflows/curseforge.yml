@@ -1,25 +1,32 @@
-name: Send to CurseForge
+name: Release
 
 on:
   push:
     branches: [main]
     paths: ['MaliFishing.toc']
   workflow_dispatch:
+    inputs:
+      curseforge:
+        description: Upload to CurseForge too
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   ADDON: MaliFishing
+  TITLE: MaliFishing
   CURSE_ID: 1815678
 
 jobs:
-  upload:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Check version, changelog and key
         env:
@@ -46,10 +53,10 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
           cat .curse-notes.md
 
-      - name: Package and upload
+      - name: Package, and upload to CurseForge
         if: env.VERSION != ''
         env:
-          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          CF_API_KEY: ${{ (github.event_name == 'push' || inputs.curseforge) && secrets.CF_API_KEY || '' }}
           PACKAGER: 01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         run: |
           git clone -q https://github.com/BigWigsMods/packager "$RUNNER_TEMP/packager"
@@ -57,3 +64,23 @@ jobs:
           git tag -f "v$VERSION"
           export GITHUB_REF="refs/tags/v$VERSION" GITHUB_REF_NAME="v$VERSION"
           "$RUNNER_TEMP/packager/release.sh" -u -g forever -p "$CURSE_ID" -n "$ADDON-$VERSION:$ADDON-$VERSION.zip"
+
+      - name: Make the GitHub release
+        if: env.VERSION != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip=".release/$ADDON-$VERSION.zip"
+          git show "$GITHUB_SHA:$ADDON.toc" > ".release/$ADDON/$ADDON.toc"
+          (cd .release && zip -q "$ADDON-$VERSION.zip" "$ADDON/$ADDON.toc")
+
+          theme=$(sed -n '1s/.* — //p' .curse-notes.md)
+          title="$TITLE $VERSION${theme:+: $theme}"
+          sed 1d .curse-notes.md | sed '/./,$!d' > .release-notes.md
+
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release upload "v$VERSION" "$zip" --clobber
+            gh release edit "v$VERSION" --title "$title" --notes-file .release-notes.md --latest
+          else
+            gh release create "v$VERSION" "$zip" --target "$GITHUB_SHA" --title "$title" --notes-file .release-notes.md --latest
+          fi
