@@ -1,0 +1,13 @@
+package-as: MaliFishing
+
+manual-changelog:
+    filename: .curse-notes.md
+    markup-type: markdown
+
+ignore:
+    - docs/CURSEFORGE.md
+    - docs/CURSEFORGE-CHANGELOG.md
+    - art
+    - tests
+    - tools
+    - releases

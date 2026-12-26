@@ -1,0 +1,45 @@
+name: Send to CurseForge
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  ADDON: MaliFishing
+  CURSE_ID: 1815678
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+
+      - name: Check version, changelog and key
+        env:
+          HAS_KEY: ${{ secrets.CF_API_KEY != '' }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          toc=$(sed -n 's/^## Version: *//p' "$ADDON.toc" | tr -d '\r')
+          notes=docs/CURSEFORGE-CHANGELOG.md
+          [ -f "$notes" ] || notes=CHANGELOG.md
+          awk -v v="$version" '/^## / { on = 0; for (i = 2; i <= NF; i++) if ($i == v) on = 1 } on' "$notes" > .curse-notes.md
+
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$toc" = "$version" ] || fail "The tag says $version but $ADDON.toc says $toc."
+          [ -s .curse-notes.md ] || fail "$notes has nothing for $version."
+          [ "$HAS_KEY" = true ] || fail "The CF_API_KEY secret is missing."
+
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          cat .curse-notes.md
+
+      - uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -u -g forever -p ${{ env.CURSE_ID }} -n ${{ env.ADDON }}-${{ env.VERSION }}:${{ env.ADDON }}-${{ env.VERSION }}.zip
+          pandoc: 'false'
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
