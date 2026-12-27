@@ -1,5 +1,10 @@
 # MaliFishing Changelog
 
+## 0.9.2
+- Fixed: your weapons failing to come back when something was in the way, like summoning your mount. The swap now waits for a cast or channel to finish (up to about 15 seconds), then tries up to four times, about 2 seconds apart, and only warns after the last one fails.
+- Fixed: if your main hand came back but the off hand didn't, MaliFishing gave up and forgot your weapons. It now keeps the note, so the next time combat ends, fishing stops or the game loads, it finishes the job. The warning says which hand is missing.
+- Starting to fish, a fight, or swapping weapons yourself while it waits cancels the swap.
+
 ## 0.9.1
 - Fixed: your weapons not coming back when combat started during fishing or during a swap. If the swap at the start of combat missed, nothing tried again. Now, when combat ends and the rod is still on (and you aren't fishing), your weapons go back, with retries. A swap that stopped halfway, with your main hand back but the off hand missing, is finished the same way.
 - New: while the rod is equipped, MaliFishing keeps a note of your weapons in its saved data. If the game reloads or closes with the rod still on, they go back when you log in.

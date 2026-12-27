@@ -1,6 +1,6 @@
 # 🎣 MaliFishing
 
-![Version](https://img.shields.io/badge/version-0.9.1-8a4fd0) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-1f7a45)
+![Version](https://img.shields.io/badge/version-0.9.2-8a4fd0) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-1f7a45)
 
 **A lean, mean fishing machine for WoW Forever.**
 

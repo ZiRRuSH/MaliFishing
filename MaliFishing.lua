@@ -305,12 +305,40 @@ function ns.swap.pending()
     return weapons.mainBack and weapons.off ~= nil and equipped(16) == weapons.main and not equipped(17)
 end
 
-local function restoreWeapons(combatOnly)
+function ns.swap.busy()
+    local cast = UnitCastingInfo and UnitCastingInfo('player')
+    if cast and not ns.IsSecret(cast) then return true end
+    local channel = UnitChannelInfo('player')
+    return channel ~= nil and not ns.IsSecret(channel) and not fishing()
+end
+
+local function restoreWeapons(combatOnly, attempt, forced)
+    attempt = attempt or 1
     local generation = restoreGeneration
-    if not weapons or restoring or not equipItem then return end
+    if not weapons or restoring or (weapons.waiting and not combatOnly) or not equipItem then return end
     if not ns.swap.pending() and not weapons.restoring then return end
-    weapons.restoring, restoring = true, true
     local snapshot = weapons
+    if not combatOnly and not forced and ns.swap.busy() then
+        snapshot.waiting = true
+        local checks = 0
+        local function wait()
+            if weapons ~= snapshot or generation ~= restoreGeneration then
+                snapshot.waiting = nil
+                if not restoring then snapshot.restoring = nil end
+                return
+            end
+            checks = checks + 1
+            if checks < 30 and ns.swap.busy() then
+                C_Timer.After(0.5, wait)
+                return
+            end
+            snapshot.waiting = nil
+            restoreWeapons(false, attempt, true)
+        end
+        C_Timer.After(0.5, wait)
+        return
+    end
+    weapons.restoring, restoring = true, true
     if snapshot.main and equipped(16) ~= snapshot.main then
         snapshot.mainBack = true
         pcall(equipItem, snapshot.main, 16)
@@ -328,14 +356,26 @@ local function restoreWeapons(combatOnly)
             restoring = false
             if weapons == snapshot and equipped(16) == snapshot.main and equipped(17) == snapshot.off then
                 ns.swap.keep(nil)
-            elseif weapons == snapshot and generation == restoreGeneration and not combatOnly and not InCombatLockdown() and not snapshot.retried then
-                snapshot.retried = true
-                restoreWeapons()
+            elseif weapons == snapshot and generation == restoreGeneration and not combatOnly and not InCombatLockdown() and attempt < 4 then
+                snapshot.waiting = true
+                C_Timer.After(2, function()
+                    snapshot.waiting = nil
+                    if weapons ~= snapshot or generation ~= restoreGeneration then
+                        if not restoring then snapshot.restoring = nil end
+                        return
+                    end
+                    if not ns.swap.pending() then
+                        ns.swap.keep(nil)
+                        return
+                    end
+                    restoreWeapons(false, attempt + 1)
+                end)
             else
                 if weapons == snapshot then snapshot.restoring = nil end
                 if weapons == snapshot and generation == restoreGeneration and not combatOnly and not InCombatLockdown() then
-                    ns.Print('Could not fully restore your weapons. Check your weapon slots.')
-                    if not rod(equipped(16)) then ns.swap.keep(nil) end
+                    local hand = equipped(16) == snapshot.main and 'off hand' or 'main hand'
+                    ns.Print('Could not put your ' .. hand .. ' back. Check your weapon slots.')
+                    if not ns.swap.pending() then ns.swap.keep(nil) end
                 end
             end
         end)

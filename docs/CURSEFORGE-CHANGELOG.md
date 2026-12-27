@@ -1,3 +1,9 @@
+## MaliFishing 0.9.2
+
+### Fixed
+- **Weapons not coming back when something was in the way:** summoning your mount (or any cast or channel) could make the swap fail. It now waits for the cast to finish, then tries up to four times, a couple of seconds apart, and only warns after the last one fails.
+- **Off hand left empty:** if your main hand came back but the off hand didn't, MaliFishing used to forget your weapons. It now keeps trying: the next time combat ends, fishing stops or the game loads, it finishes the job. The warning also tells you which hand is missing.
+
 ## MaliFishing 0.9.1
 
 ### Fixed
