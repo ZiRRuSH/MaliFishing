@@ -11,6 +11,7 @@ Cast and reel with one key, see what's biting, find out what your time on the wa
 - **One key.** The same key casts and reels. Or turn on double right-click for that OG muscle memory.
 - **Gear swaps itself.** Your best rod goes on when you cast, with your lure if you picked one. Your weapons go back on after 15 seconds without fishing or when a fight starts, and they still find their way back after a fight or a reload.
 - **Opens your catch.** Pull up a clam, crate, trunk or bloated fish and your next press opens it. Locked boxes and older stuff in your bags are left alone.
+- **Pairs well with [MaliAutoOpen](https://www.curseforge.com/wow/addons/maliautoopen).** MaliFishing opens what you fish up, and MaliAutoOpen opens any lootable container you get off mobs. You pick which kinds. Run both, and what it opens counts in your Data Browser too.
 - **Hear the bobber.** Optional: a louder splash and quieter background while your line is out. It all goes back after, and your music and master volume are never touched.
 
 ## 📊 Catch stats
