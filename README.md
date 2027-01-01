@@ -1,10 +1,12 @@
 # 🎣 MaliFishing
 
-![Version](https://img.shields.io/badge/version-0.9.2-8a4fd0) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-1f7a45)
+![Version](https://img.shields.io/badge/version-0.9.3-8a4fd0) ![WoW Forever](https://img.shields.io/badge/WoW-Forever-4a2a5e) ![License: MIT](https://img.shields.io/badge/license-MIT-1f7a45)
 
 **A lean, mean fishing machine for WoW Forever.**
 
 Cast and reel with one key, see what's biting, find out what your time on the water is worth, and know what to cook with what you pull up. The features you'll actually use, none of the fluff.
+
+I made this to make fishing better and hassle free, selfishly 😈 for myself first and foremost. Secondly, I want to share it with my fellow fishermen and women of Azeroth!
 
 ## 💰 Fishing & loot
 
@@ -28,7 +30,7 @@ Cast and reel with one key, see what's biting, find out what your time on the wa
 - **What it takes and what it's worth.** Ingredients, vendor price and Auctionator price for each dish.
 - **Search** by recipe, ingredient, NPC or zone, or filter by source and Cooking skill.
 - **More if you want it.** Tick a box for every other cooking recipe in the game (those sources come from game data, so double-check them), or look up Camp Features like campfires, ovens and fishing huts.
-- **No guessing.** Anything I haven't confirmed says **Needs Verification**. If you've solved one, leave a comment on CurseForge with the zone, coordinates and who has it.
+- **No guessing.** Anything I haven't confirmed says **Needs Verification**. If you've solved one, [leave a comment](https://www.curseforge.com/wow/addons/malifishing/comments) on CurseForge with the zone, coordinates and who has it.
 
 ## 🧭 Fishing & Cooking Guide
 
@@ -45,7 +47,7 @@ Cast and reel with one key, see what's biting, find out what your time on the wa
 
 ## 🚀 Getting started
 
-1. **Install.** Use the CurseForge app, or copy the `MaliFishing` folder into `World of Warcraft/<your game version>/Interface/AddOns/`.
+1. **Install it** with the CurseForge app. By hand, drop the **MaliFishing** folder into your game's **AddOns** folder.
 2. **Set your key.** It's under **Options › Keybindings › MaliFishing › Cast / Reel**. Mouse buttons work too.
 3. **Fish.** Keep a fishing rod in your bags and press your key. MaliFishing handles the rest.
 
@@ -53,41 +55,32 @@ Cast and reel with one key, see what's biting, find out what your time on the wa
 
 | Command | What it does |
 | --- | --- |
-| `/malifish` | Show or hide the HUD |
-| `/malifish options` | Open Options |
-| `/malifish browser` | Open the Data Browser |
-| `/malifish recipes` | Open the Recipe Finder |
-| `/malifish guide` | Open the Fishing & Cooking Guide |
-| `/malifish flavor` | Open Flavor (themes, colors, text size) |
-| `/malifish reset` | Start a fresh session. Your all-time catches are kept. |
-| `/malifish fonts` | List any text that isn't showing up |
+| **/malifish** | Show or hide the HUD |
+| **/malifish options** | Open Options |
+| **/malifish browser** | Open the Data Browser |
+| **/malifish recipes** | Open the Recipe Finder |
+| **/malifish guide** | Open the Fishing & Cooking Guide |
+| **/malifish flavor** | Open Flavor (themes, colors, text size) |
+| **/malifish reset** | Start a fresh session. Your all-time catches are kept. |
+| **/malifish fonts** | List any text that isn't showing up |
 
-`/malifishing` works too.
+**/malifishing** works too.
 
 **Minimap button:** left-click for the HUD, right-click for Options, Shift + left-click to switch HUDs, Shift + right-click for the Data Browser.
 
-## 🛠️ Troubleshooting
+**Found a bug or got an idea?** [Leave a comment](https://www.curseforge.com/wow/addons/malifishing/comments) on CurseForge.
 
-**HUD won't show?** Make sure **Always hide HUD** is off in Options.
+💜 Part of the **Mali family** of addons for WoW Forever, alongside [Mali Music Player](https://www.curseforge.com/wow/addons/malimusicplayer), [Mali's Tavern](https://www.curseforge.com/wow/addons/malitavern), [Mali Shards](https://www.curseforge.com/wow/addons/malishards) and [Mali Auto Open](https://www.curseforge.com/wow/addons/maliautoopen).
 
-**No auction prices?** Those come from Auctionator, so it has to be installed. Then tick **Show Auctionator price estimate** in Options.
+## 🙏 Thanks
 
-**Blank text somewhere?** Type `/malifish fonts` and leave a comment with what it says.
+- 🧭 **[wago.tools](https://wago.tools/)**, for its game data exports.
+- 🔤 **[The Inter typeface](https://rsms.me/inter/)**, by Rasmus Andersson.
 
-**Found a bug or got an idea?** Leave a comment on CurseForge.
-
-I made this to make fishing better and hassle free, selfishly 😈 for myself first and foremost. Secondly, I want to share it with my fellow fishermen and women of Azeroth!
-
-## 💜 Credits
-
-ZiRRuSH · Mali Gnosis · Malignosis
-
-- 🧭 **[wago.tools](https://wago.tools/)** for its game data exports.
-- 🔤 **[Inter](https://github.com/rsms/inter)** by The Inter Project Authors, the font behind Mali Style. Its license, the SIL Open Font License 1.1, ships in `media/Inter-OFL.txt`. The bundled copy is converted to TrueType and trimmed to Latin, Greek and Cyrillic.
-- The add-on icon and the icons in `media/icons` were made for MaliFishing and fall under its MIT License.
+The typeface is under the [SIL Open Font License](https://openfontlicense.org/).
 
 MaliFishing is a fan-made add-on, not affiliated with or endorsed by Blizzard Entertainment.
 
-## 📜 License
+## 🔓 Open source
 
-MIT License. See `LICENSE.md` for the full terms. Use it, change it, share it; just keep the copyright and license notice with it.
+MaliFishing is open source under the MIT license. If you're making an addon of your own, you're welcome to learn from the code or build on it. If you do, a nod in my direction is always appreciated.

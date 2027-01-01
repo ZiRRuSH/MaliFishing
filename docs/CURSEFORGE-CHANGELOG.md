@@ -1,3 +1,9 @@
+## MaliFishing 0.9.3
+
+### Changed
+- **Shorter name in chat:** MaliFishing's messages now start with **mFishing:**, in two colors. Only the name in chat changes. The addon, its commands and its windows keep their names.
+- **Minimap tooltip:** new colors to match the other Mali addons, and a new "Drag: move" line.
+
 ## MaliFishing 0.9.2
 
 ### Fixed

@@ -1,5 +1,9 @@
 # MaliFishing Changelog
 
+## 0.9.3
+- Chat messages now start with **mFishing:** instead of MaliFishing:, in two colors. Only the name in chat changes. The addon, its commands and its windows keep their names.
+- The minimap button's tooltip has new colors to match the other Mali addons, a new "Drag: move" line, and "options" in lowercase like the rest.
+
 ## 0.9.2
 - Fixed: your weapons failing to come back when something was in the way, like summoning your mount. The swap now waits for a cast or channel to finish (up to about 15 seconds), then tries up to four times, about 2 seconds apart, and only warns after the last one fails.
 - Fixed: if your main hand came back but the off hand didn't, MaliFishing gave up and forgot your weapons. It now keeps the note, so the next time combat ends, fishing stops or the game loads, it finishes the job. The warning says which hand is missing.

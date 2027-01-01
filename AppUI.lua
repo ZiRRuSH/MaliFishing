@@ -2,7 +2,7 @@
 local addonName, ns = ...
 
 function ns.Print(message)
-    DEFAULT_CHAT_FRAME:AddMessage("|cffb898eeMaliFishing:|r " .. tostring(message))
+    DEFAULT_CHAT_FRAME:AddMessage("|cffd6cdf2m|r|cffb06cffFishing:|r " .. tostring(message))
 end
 
 ns.style.Configure({ default = "Mali" })
